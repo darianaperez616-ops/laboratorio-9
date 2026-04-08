@@ -1,0 +1,47 @@
+¿Por qué se usa baud rate 115200 en lugar de 9600 en este laboratorio?
+Se emplea una velocidad de 115200 baudios para lograr una comunicación más eficiente, especialmente al manejar cadenas de texto más largas. Esto permite enviar y recibir información más rápidamente que con 9600.
+
+¿Qué sucede si el buffer de 64 bytes se llena antes de recibir el \n?
+Cuando el buffer alcanza su límite sin haber recibido el carácter de fin de línea, el mensaje queda incompleto y puede generar fallos en el procesamiento del comando, además de descartar caracteres adicionales.
+
+Agrega el comando 'HIST' que retorne las últimas 5 lecturas de temperatura almacenadas en un array circular.
+
+float temps[5];
+int pos = 0;
+
+// guardar datos
+float t = dht.readTemperature();
+temps[pos] = t;
+pos = (pos + 1) % 5;
+
+// comando HIST
+else if (cmd == "HIST") {
+  String salida = "[";
+  for (int i = 0; i < 5; i++) {
+    salida += String(temps[i],1);
+    if (i != 4) salida += ",";
+  }
+  salida += "]";
+  responderJSON("HIST", salida);
+}
+
+Implementa el script Python con un hilo (thread) que lea continuamente el puerto serial.
+
+import serial
+import threading
+
+arduino = serial.Serial('COM4', 115200)
+
+def monitor():
+    while True:
+        dato = arduino.readline().decode('utf-8').strip()
+        if dato:
+            print(dato)
+
+t = threading.Thread(target=monitor)
+t.daemon = True
+t.start()
+
+while True:
+    entrada = input()
+    arduino.write((entrada + "\n").encode())
